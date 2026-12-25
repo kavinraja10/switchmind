@@ -214,6 +214,9 @@ A different AI worked here last. Don't trust its work or its notes until you che
 
 1. Run: sh .ai/fresh-eyes.sh
    In PowerShell or a subfolder: git -c "alias.x=!sh .ai/fresh-eyes.sh" x
+   If it prints nothing or an error, it did not run. Some sandboxes can't start sh. Ask to
+   run it outside the sandbox. If you can't, do its work by hand: read git status, git log
+   and git diff from the commit in the "last AI" line, and every file that is not committed.
 2. Find out where the last AI stopped. It may have stopped without warning, so the files
    can be ahead of STATE.md. Read what the script lists as newer than STATE.md, not
    committed, not read, or unfinished in another place. Unfinished is not wrong: keep
@@ -233,8 +236,9 @@ A different AI worked here last. Don't trust its work or its notes until you che
    Never keep a problem and only mention it.
 7. In .ai/STATE.md, correct wrong claims, write what is really done and unfinished, and
    write "last AI: <your tool> (<your model family>), checked up to <current commit>".
-8. Tell me in at most 5 lines what you ran, where the last AI stopped, what was wrong, what
-   you fixed and what you need from me. Then continue the task from there.
+8. Tell me in at most 5 lines what you ran, if the script did not run, where the last AI
+   stopped, what was wrong, what you fixed and what you need from me. Then continue the task
+   from there.
 EOF
 cat > .ai/fresh-eyes.sh <<'EOF'
 #!/bin/sh

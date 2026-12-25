@@ -176,6 +176,9 @@ base; for i in $(seq 25); do echo $i >> a.py; c -qm "c$i" -m "$none" -n 2>/dev/n
 
 # Fresh eyes: what it finds
 t_finds() {
+# fresh-eyes.md says that a scan that prints nothing did not run, as in the Codex sandbox on Windows
+new; $SH "$S" >/dev/null; scan; told "never silent: no commits" "No commits yet"
+base; scan "$(git rev-parse HEAD)"; told "never silent: nothing changed" "Since "
 base; first=$(git rev-parse --short HEAD); mkdir src
 printf 'func TestA(t *testing.T) { t.Skip("slow") }\n' > a_test.go; printf '#[ignore]\nfn a() {}\n' > lib.rs
 printf 'class FooTest { void a() { assertEquals(1, 1); } }\n' > src/FooTest.java
@@ -348,7 +351,7 @@ rules() { awk '/^<!-- ai-notes:start/ { on = 1 } on { print } /^<!-- ai-notes:en
 ok "no notes in git" test -z "$(git -C "$R" ls-files .ai)"; no "no rules section" grep -q '^<!-- ai-notes:start' "$R/AGENTS.md"
 new; $SH "$S" >/dev/null
 for w in 'read .ai/STATE.md' 'Read STATE.md again before each new task and when I say continue' 'names a different AI than you, follow' '.ai/fresh-eyes.md before you' 'only after a' 'git status and git diff' 'write the task and your plan' 'after each big step' 'Never guess' 'Ask me before undoing' 'Never use --no-verify' 'Never write secrets' 'Do all of this silently'; do ok "rule: $w" grep -qF -- "$w" AGENTS.md; done
-for w in 'sh .ai/fresh-eyes.sh' 'Unfinished is not wrong' 'tests and build yourself' 'skipped, deleted or made weaker' 'at most 3' 'ask me before you change' 'checked up to <current commit>' 'at most 5 lines'; do ok "step: $w" grep -qF -- "$w" .ai/fresh-eyes.md; done
+for w in 'sh .ai/fresh-eyes.sh' 'prints nothing or an error, it did not run' 'outside the sandbox' 'do its work by hand' 'if the script did not run' 'Unfinished is not wrong' 'tests and build yourself' 'skipped, deleted or made weaker' 'at most 3' 'ask me before you change' 'checked up to <current commit>' 'at most 5 lines'; do ok "step: $w" grep -qF -- "$w" .ai/fresh-eyes.md; done
 ok "rules stay short, because every session loads them" test "$(rules AGENTS.md | wc -c)" -le 2500
 }
 
