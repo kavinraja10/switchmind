@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 164" width="760" height="164" role="img" aria-label="Git stops a commit that has no decision note">
+<style>text{font:14px ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;white-space:pre}.c{fill:#7ee787}.h{fill:#f0f6fc}.d{fill:#9da7b3}</style>
+<rect width="760" height="164" rx="8" fill="#161b22"/>
+<text x="24" y="36" class="c" xml:space="preserve">$ git commit -m &quot;Add invoice numbers&quot;</text>
+<text x="24" y="56" class="h" xml:space="preserve">Commit stopped:</text>
+<text x="24" y="76" class="d" xml:space="preserve">- No decision note. If we chose between options, something failed, or a</text>
+<text x="24" y="96" class="d" xml:space="preserve">  constraint was set, add .ai/decisions/YYYY-MM-DD-short-title.md with a &quot;why:&quot;</text>
+<text x="24" y="116" class="d" xml:space="preserve">  line and stage it. If not, add this line to the commit message:</text>
+<text x="24" y="136" class="d" xml:space="preserve">  Decision: none - &lt;reason&gt;</text>
+</svg>

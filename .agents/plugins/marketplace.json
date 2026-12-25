@@ -1,0 +1,20 @@
+{
+  "name": "kavinraja10",
+  "interface": {
+    "displayName": "SwitchMind"
+  },
+  "plugins": [
+    {
+      "name": "switchmind",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" aria-label="A head with its top open. One brain, Claude Code, leaves. Another, Codex, drops in. The notes stay inside the head.">
+<style>text{font-family:"Segoe UI",-apple-system,Helvetica,Arial,sans-serif;fill:#2d2a26;text-anchor:middle}
+.l{fill:none;stroke:#2d2a26;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.t{stroke-width:3}
+.m{font-family:ui-monospace,Consolas,Menlo,monospace;text-anchor:start;font-size:14px}.b{font-weight:700}</style>
+<rect width="860" height="440" rx="14" fill="#fbf5e9"/>
+<text x="430" y="48" font-size="27" class="b">Change its mind. It keeps its memory.</text>
+<path class="l" style="fill:#fff" d="M336 196C327 240 344 274 366 296C375 318 371 344 354 372L486 372C472 354 471 342 482 336C506 341 525 337 526 318C527 309 521 306 525 300C532 297 531 290 525 287C524 281 528 278 537 277C549 275 547 266 540 256C529 240 523 226 525 212C526 206 525 201 523 196Z"/>
+<ellipse class="l" cx="429.500" cy="196" rx="93.500" ry="17" style="fill:#4a453e"/>
+<path class="l" d="M493 238C498 233 507 233 511 237"/><circle cx="504" cy="246" r="5" fill="#2d2a26"/>
+<path class="l t" d="M525 302C518 306 510 306 504 302"/><g transform="rotate(-5 420 268)"><rect class="l t" x="378" y="234" width="84" height="70" rx="3" style="fill:#f6d67a"/>
+<text x="420" y="257" font-size="17" class="b">notes</text><path class="l t" d="M390 270H450M390 281H444M390 292H430"/></g>
+<g transform="translate(180 170) rotate(-14) scale(1.15)">
+<path class="l" fill="#f0a07c" style="fill:#f0a07c" d="M-58 12C-74-2-63-25-46-24C-45-43-20-49-10-38C3-51 29-47 32-34C51-37 63-19 56-6C69 7 58 27 42 24C36 37 14 39 6 28C-6 39-28 37-32 26C-47 31-61 24-58 12Z"/>
+<path class="l t" d="M-46-24C-38-26-32-22-30-15M-10-38C-15-28-9-20 0-20M32-34C22-31 18-24 22-16M56-6C47-10 38-7 35 0M-58 12C-49 5-39 6-34 12M6 28C1 19 6 11 14 11M-16 2C-8-6 2-4 6 1M-32 26C-32 19-27 15-20 16"/></g><g transform="translate(680 170) rotate(10) scale(1.15)">
+<path class="l" fill="#7fbfb2" style="fill:#7fbfb2" d="M-58 12C-74-2-63-25-46-24C-45-43-20-49-10-38C3-51 29-47 32-34C51-37 63-19 56-6C69 7 58 27 42 24C36 37 14 39 6 28C-6 39-28 37-32 26C-47 31-61 24-58 12Z"/>
+<path class="l t" d="M-46-24C-38-26-32-22-30-15M-10-38C-15-28-9-20 0-20M32-34C22-31 18-24 22-16M56-6C47-10 38-7 35 0M-58 12C-49 5-39 6-34 12M6 28C1 19 6 11 14 11M-16 2C-8-6 2-4 6 1M-32 26C-32 19-27 15-20 16"/></g>
+<path class="l" stroke-dasharray="3 12" d="M396 176C376 108 316 92 262 128"/><path class="l" d="M279 105L260 130L291 131"/>
+<path class="l" stroke-dasharray="3 12" d="M598 128C548 92 486 104 466 166"/><path class="l" d="M452 147L465 170L484 152"/>
+<text x="180" y="262" font-size="21" class="b">Claude Code</text><text x="180" y="287" font-size="17">out of usage until 6 pm</text>
+<text x="680" y="262" font-size="21" class="b">Codex</text><text x="680" y="287" font-size="17">knows where to pick up</text>
+<text x="420" y="406" font-size="19">your project</text>
+</svg>

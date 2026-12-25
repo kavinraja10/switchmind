@@ -1,0 +1,15 @@
+{
+  "name": "kavinraja10",
+  "description": "SwitchMind: change the AI, keep the project",
+  "owner": {
+    "name": "Kavin Raja",
+    "url": "https://github.com/kavinraja10"
+  },
+  "plugins": [
+    {
+      "name": "switchmind",
+      "source": "./",
+      "description": "Change the AI, keep the project. Switch between Claude Code, Codex and other AI coding tools, and let the new AI check the old one's work."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "switchmind",
+  "version": "0.4.0",
+  "description": "Change the AI, keep the project. Switch between Claude Code, Codex and other AI coding tools, and let the new AI check the old one's work.",
+  "author": {
+    "name": "Kavin Raja",
+    "url": "https://github.com/kavinraja10"
+  },
+  "homepage": "https://github.com/kavinraja10/switchmind",
+  "repository": "https://github.com/kavinraja10/switchmind",
+  "license": "MIT",
+  "keywords": ["switch-ai", "decisions", "handoff", "context", "agents-md"]
+}
