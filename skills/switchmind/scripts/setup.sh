@@ -148,12 +148,12 @@ fi
   cat <<'EOF'
 <!-- ai-notes:start - from github.com/kavinraja10/switchmind, updates replace this -->
 ## Project notes
-These rules apply to every AI tool here. I may switch to another AI at any moment, even
-mid-task. The notes in .ai/ let it go on. Keep project knowledge there, not in your own
-memory. Use short, plain English, and leave out what code or git history shows.
+For every AI tool here. I may switch to another AI at any moment, even mid-task, and the
+notes in .ai/ let it go on. Keep project knowledge there, not in your own memory. Use
+short, plain English, and leave out what code or git history shows.
 
 At the start of every session, before you answer: read .ai/STATE.md, unless it is
-already loaded, and list .ai/decisions/.
+already loaded, and list only the names in .ai/decisions/.
 Read STATE.md again before each new task and when I say continue: another AI may have
 changed it.
 If the "last AI" line in STATE.md names a different AI than you, follow
@@ -165,25 +165,23 @@ If a task is in progress, check git status and git diff before you continue it. 
 
 Keep .ai/STATE.md current (max 30 lines), except for quick edits:
 - when you start a task: write the task and your plan under "In progress"
-- after each big step: write what is done, what is next and which files are unfinished
+- after each big step: write what is done, what is next, which files are unfinished
 - when it is finished: move it to "Works" and set the next step
 
-Write a decision note at the moment we choose between options, an approach fails, or a
+Write a decision note the moment we choose between options, an approach fails, or a
 constraint is set. File: .ai/decisions/YYYY-MM-DD-short-title.md, max 10 lines:
 
     # SQLite for local storage
     status: active
     by: user
-    why: must run offline on one machine; no DB server to maintain
-    rejected: Postgres (needs server); JSON files (concurrent writes corrupted file)
-    revisit if: more than one machine writes to the same DB
+    why: must run offline on one machine
+    rejected: Postgres (needs server); JSON files (got corrupted)
+    revisit if: several machines write to it
     where: src/store/db.py
 
 - by: "user" or "AI". Ask me before undoing a "user" decision.
-- why: the real reason. If I gave none, ask me once. If I don't answer, write "not
-  stated". Never guess.
-- If a decision is replaced, set its status to "superseded by <file>" and move it to
-  .ai/decisions/old/.
+- why: the real reason. If I gave none, ask me once. No answer: "not stated". Never guess.
+- Replaced decision: set status to "superseded by <file>", move it to .ai/decisions/old/.
 - Never write secrets in the notes.
 
 Update .ai/PROJECT.md (max 80 lines) when the idea, constraints or architecture change.
