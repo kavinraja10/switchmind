@@ -345,10 +345,18 @@ export GIT_INDEX_FILE
 git_ ls-files --others --exclude-standard > "$tmp/new"
 if [ "$(wc -l < "$tmp/new")" -gt 500 ]; then
   echo "$(($(wc -l < "$tmp/new"))) files that are not in git. Is something missing in .gitignore?" > "$tmp/unread"
-elif ! git add -N . 2>/dev/null; then # one bad path stops them all, so add them one by one
-  while IFS= read -r f; do
-    git --literal-pathspecs add -N -- "$f" 2>/dev/null || printf '%s\n' "$f"
-  done < "$tmp/new" > "$tmp/unread"
+else
+  if ! git add -N . 2>/dev/null; then # one bad path stops them all, so add them one by one
+    grep -v '/$' "$tmp/new" | while IFS= read -r f; do
+      git --literal-pathspecs add -N -- "$f" 2>/dev/null || printf '%s\n' "$f"
+    done > "$tmp/unread"
+  fi
+  # A path that ends in / is another git repo. Git can't show what is in it, and since a newer
+  # version, one without commits makes every git diff fail. So take them out again.
+  grep '/$' "$tmp/new" | while IFS= read -r f; do
+    git update-index --force-remove -- "${f%/}"
+    printf '%s\n' "$f"
+  done >> "$tmp/unread"
 fi
 git_ diff --numstat "$from" -- . ':!.ai' | sed -n "s/^-$tab-$tab//p" >> "$tmp/unread"
 

@@ -208,7 +208,8 @@ base; first=$(git rev-parse --short HEAD); state "Old Tool (Old), checked up to 
 printf 'try:\n    f()\nexcept Exception:\n    pass\n' > refunds.py; printf '@pytest.mark.skip("flaky")\ndef test_a(): pass\n' > test_refunds.py
 old .ai/STATE.md; scan; told "work that STATE.md doesn't know" "after STATE.md was last written"; ok "names the files" test "$(sed -n '/after STATE.md/,/^$/p' "$T/out" | grep -c refunds.py)" = 2
 old refunds.py test_refunds.py; touch .ai/STATE.md; scan; quiet "STATE.md is newer than the work" "after STATE.md was last written"
-git init -q tool; echo hi > tool/x.txt; scan; told "one unreadable folder doesn't hide the rest" 'skip("flaky")'; told "also not in the file list" "refunds.py"; told "says what it couldn't read" "NOT READ"; told "names it" "tool/"; rm -rf tool
+git init -q tool; echo hi > tool/x.txt; scan; told "one unreadable folder doesn't hide the rest" 'skip("flaky")'; told "also not in the file list" "refunds.py"; told "says what it couldn't read" "NOT READ"; told "names it" "tool/"; told "and git can still count the rest" "3 files changed"; quiet "without git errors" "cannot hash"
+git -C tool add x.txt 2>/dev/null; git -C tool commit -qm x; scan; ok "a folder with its own git history is listed too" test "$(sed -n '/NOT READ/,/^$/p' "$T/out" | grep -cx '  tool/')" = 1; rm -rf tool
 seq 300000 > big.txt; scan; told "a big file is not read" "big.txt"; told "and says so" "NOT READ"; quiet "and nothing else is unread" "tool/"; rm big.txt
 for i in $(seq 501); do echo > "gen$i.js"; done; scan; told "too many new files are not read" "files that are not in git"; told "and says so" "NOT READ"; rm gen*.js
 git add -A 2>/dev/null; git stash -q; scan; told "finds a stash" "stash"; quiet "no other unfinished work" "worktree"; git stash pop -q; c -qm refunds -m "$none" 2>/dev/null
