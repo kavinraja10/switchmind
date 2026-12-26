@@ -125,10 +125,11 @@ PowerShell on Windows doesn't know `sh`, because Git for Windows only adds `git`
 use PowerShell can run the script through git. This also works from a subfolder:
 `git -c "alias.x=!sh .ai/fresh-eyes.sh" x`. The steps in `fresh-eyes.md` say so too.
 
-Some sandboxes can't start `sh` at all. In the Codex sandbox on Windows, the scan stopped
-without printing anything (seen with Codex 0.180.0). A scan that works always prints
-something, so the AI then has to ask to run it outside the sandbox, or do the same checks by
-hand and tell you.
+Some sandboxes can't start `sh` at all. In the Codex sandbox on Windows, `sh` stops with a
+fatal error such as `0xC0000022` (access denied), or prints nothing (seen with Codex
+0.180.0). The AI then has to run the scan again outside the sandbox. Depending on your
+settings, the tool asks you first. If that is refused or not possible, the AI does the same
+checks by hand and tells you.
 
 ## Switching in the middle of a task
 

@@ -351,7 +351,7 @@ rules() { awk '/^<!-- ai-notes:start/ { on = 1 } on { print } /^<!-- ai-notes:en
 ok "no notes in git" test -z "$(git -C "$R" ls-files .ai)"; no "no rules section" grep -q '^<!-- ai-notes:start' "$R/AGENTS.md"
 new; $SH "$S" >/dev/null
 for w in 'read .ai/STATE.md' 'list only the names in .ai/decisions/' 'Read STATE.md again before each new task and when I say continue' 'names a different AI than you, follow' '.ai/fresh-eyes.md before you' 'only after a' 'git status and git diff' 'write the task and your plan' 'after each big step' 'Never guess' 'Ask me before undoing' 'Never use --no-verify' 'Never write secrets' 'Do all of this silently'; do ok "rule: $w" grep -qF -- "$w" AGENTS.md; done
-for w in 'sh .ai/fresh-eyes.sh' 'prints nothing or an error, it did not run' 'outside the sandbox' 'do its work by hand' 'if the script did not run' 'Unfinished is not wrong' 'tests and build yourself' 'skipped, deleted or made weaker' 'at most 3' 'ask me before you change' 'checked up to <current commit>' 'at most 5 lines'; do ok "step: $w" grep -qF -- "$w" .ai/fresh-eyes.md; done
+for w in 'sh .ai/fresh-eyes.sh' 'prints nothing or an error, it did not run' 'run it again outside the sandbox' 'Only if that' 'do its work by hand' 'if the script did not run' 'Unfinished is not wrong' 'tests and build yourself' 'skipped, deleted or made weaker' 'at most 3' 'ask me before you change' 'checked up to <current commit>' 'at most 5 lines'; do ok "step: $w" grep -qF -- "$w" .ai/fresh-eyes.md; done
 ok "rules stay short, because every session loads them" test "$(rules AGENTS.md | wc -c)" -le 2500
 }
 
