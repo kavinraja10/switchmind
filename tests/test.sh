@@ -219,6 +219,7 @@ echo a > app.py; c -qm a -m "$none" 2>/dev/null; git checkout -qb side HEAD~1; e
 }
 
 # Switching: work stays visible when files are deleted or newer notes are pulled
+# The sleeps are needed: sh on macOS compares file times in whole seconds.
 t_hidden() {
 newer() { sed -n '/after STATE.md was last written/,/^$/p' "$T/out"; }
 lists() { if newer | grep -qxF -- "  $2"; then good; else bad "$1"; fi; }
@@ -227,10 +228,10 @@ base; mkdir -p src/deep; echo 1 > gone.py; echo 1 > src/deep/all.py; echo 1 > sr
 sleep 1; rm gone.py; rm -r src/deep; git mv "old name.py" "new name.py"
 scan; lists "a deleted file" "gone.py (deleted)"; lists "a file in a deleted folder" "src/deep/all.py (deleted)"; lists "the old name of a renamed file" "old name.py (deleted)"; omits "an unchanged file" keep.py
 sleep 1; echo "- cleaned up" >> .ai/STATE.md; scan; omits "deleted before STATE.md was written" "(deleted)"
-base; echo "- x" >> .ai/STATE.md; c -qm state 2>/dev/null; git clone -q . "$T/friend" 2>/dev/null; echo half > report.py; echo 1 > known.py; old known.py
+base; echo "- x" >> .ai/STATE.md; c -qm state 2>/dev/null; git clone -q . "$T/friend" 2>/dev/null; sleep 1; echo half > report.py; echo 1 > known.py; old known.py
 (cd "$T/friend" && sleep 1 && echo "- theirs" >> .ai/STATE.md && c -qm theirs 2>/dev/null); ok "pull newer notes" git pull -q "$T/friend" main
 scan; lists "half-done work before a pull" report.py; omits "work from before our own last note" known.py
-cd "$T/friend" || exit 1; echo half > clone.py; sleep 1; touch .ai/STATE.md; scan; lists "in a clone where nobody wrote notes yet" clone.py
+cd "$T/friend" || exit 1; sleep 1; echo half > clone.py; sleep 1; touch .ai/STATE.md; scan; lists "in a clone where nobody wrote notes yet" clone.py
 echo "- half" >> .ai/STATE.md; scan; omits "after writing notes in the clone" clone.py
 new; echo '.ai/' > .gitignore; echo x > a.py; $SH "$S" >/dev/null; c -qm init; echo half > b.py; sleep 1; touch .ai/STATE.md; scan none; omits "notes that git ignores: file time counts" b.py
 }
