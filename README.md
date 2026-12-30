@@ -213,8 +213,6 @@ This uses about 1,200 to 1,800 tokens per session
 Say "Remove SwitchMind", or run `sh setup.sh remove` in your project. Your notes stay in
 `.ai/`. If one of your own files still has a line to delete, it tells you which file.
 
-
-
 ## License
 
 [MIT](LICENSE)
