@@ -1,6 +1,6 @@
 ---
 name: switchmind
-description: Makes it easy to switch a project from one AI coding tool to another, such as Claude Code to Codex. Keeps the idea, the reasons behind decisions, failed attempts and the current task in the repo. Use when the user asks to set up SwitchMind, for everyone or "just for me", switch to another AI, continue work another AI started, catch up missing decisions, add their own working style for every AI to follow (such as "write like a human"), or remove SwitchMind.
+description: Makes it easy to switch a project from one AI coding tool to another, such as Claude Code to Codex. Keeps the idea, the reasons behind decisions, failed attempts and the current task in the repo. Use when the user asks to set up SwitchMind, for everyone or "just for me", switch to another AI, continue work another AI started, catch up missing decisions, add their own working style for every AI to follow (such as "write like a human"), turn its commit check on or off, or remove SwitchMind.
 license: MIT
 ---
 
@@ -8,17 +8,19 @@ license: MIT
 
 The setup puts the rules in the project's `AGENTS.md`, or in private files if it is only for
 the user. From then on every AI tool follows them without this skill. Use this skill only to
-set up, update, switch, catch up, add a working style or remove.
+set up, update, switch, catch up, add a working style, turn the commit check on or off, or remove.
 
 ## Set up or update
 
 There are two modes:
-- **shared**: the notes and rules are in git, so everyone's AI follows them, and a commit
-  check asks for reasons
+- **shared**: the notes and rules are in git, so everyone's AI follows them
 - **personal**: only for this user. Git doesn't see any of it, and there is no commit check
 
-For an update, run the script without a word: it remembers personal mode. For a first setup,
-use what the user said, such as "just for me" or "for the team". If they didn't say, ask:
+In shared mode, a commit check can stop commits that have no reason. It is off unless the user
+asks for it. Don't offer it during a setup.
+
+For an update, run the script without a word: it remembers personal mode and the check. For a
+first setup, use what the user said, such as "just for me" or "for the team". If they didn't say, ask:
 "Only for you, or for everyone who uses this repo?" Don't guess, because shared mode also
 changes how the AI tools of other people work.
 
@@ -26,7 +28,8 @@ changes how the AI tools of other people work.
    folder: `sh "<folder of this SKILL.md>/scripts/setup.sh"`. It needs git. If `sh` is
    not found, as in PowerShell, run it through git, with forward slashes in the path:
    `git -c "alias.x=!sh '<folder of this SKILL.md>/scripts/setup.sh'" x`
-   For personal mode, add the word `personal` at the end.
+   For personal mode, add the word `personal` at the end. If the user asked for the commit
+   check, add the word `check`.
 2. If the script asks for a line to be added by hand, show it to the user and offer
    to add it. Gemini CLI reads `GEMINI.md`, not `AGENTS.md`: if the user uses it and
    has no `GEMINI.md`, offer to create one with the line `@./AGENTS.md`.
@@ -44,8 +47,9 @@ changes how the AI tools of other people work.
 5. Show the user what was added. Commit it only if they agree. In personal mode, never
    commit it.
 
-Run the same script in every new clone, because git does not copy hooks. Personal mode is
-not copied either: there it starts with empty notes.
+If the project uses the commit check, run the same script in every new clone, because git does
+not copy hooks. To turn the check off, delete `.ai/commit-check.sh` and run the script again.
+Personal mode is not copied to a new clone either: there it starts with empty notes.
 
 To change from personal to shared, warn the user that everyone can then read the notes. If
 they agree, run the script with `remove`, delete the line `/.ai/` from `.git/info/exclude`,

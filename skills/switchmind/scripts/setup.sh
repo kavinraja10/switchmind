@@ -1,18 +1,19 @@
 #!/bin/sh
 # SwitchMind: change the AI, keep the project. Sets up the .ai/ notes, the rules in
-# AGENTS.md and a commit check. https://github.com/kavinraja10/switchmind
+# AGENTS.md and, if you want it, a commit check. https://github.com/kavinraja10/switchmind
 #
 # Run it inside a git project, and again in every new clone, because git does not
 # copy hooks. Running it again also updates the rules and the check. It leaves
 # your notes and your own hooks alone.
 #
 # Usage: sh setup.sh            set up or update
+#        sh setup.sh check      the same, and turn the commit check on
 #        sh setup.sh personal   the same, but only for you: git doesn't see any of it
 #        sh setup.sh remove     take everything out again, except your notes
 set -eu
 case "${1:-}" in
-  '' | personal | remove) ;;
-  *) echo "Usage: sh setup.sh [personal | remove]"; exit 1 ;;
+  '' | check | personal | remove) ;;
+  *) echo "Usage: sh setup.sh [check | personal | remove]"; exit 1 ;;
 esac
 root=$(git rev-parse --show-toplevel 2>/dev/null) || {
   echo "Run this inside a git project. To turn this folder into one, run: git init"
@@ -40,6 +41,10 @@ ours() { # file: did this script write it, and is it not in git?
   esac
 }
 if [ -n "$personal" ] && [ "${1:-}" != remove ]; then
+  if [ "${1:-}" = check ]; then
+    echo "Personal mode has no commit check. Nothing was changed."
+    exit 1
+  fi
   if [ -n "$(git ls-files .ai)" ] || grep -qs '^<!-- ai-notes:start' AGENTS.md; then
     echo "This project already has SwitchMind for everyone who uses it, so it can't be only"
     echo "for you. If it was never committed, run this script with the word remove first."
@@ -47,6 +52,11 @@ if [ -n "$personal" ] && [ "${1:-}" != remove ]; then
     exit 1
   fi
 fi
+
+# The commit check is only for projects that ask for it. The file is in git, so updates and
+# new clones keep that choice. To turn it off, delete the file and run the setup again.
+check=
+if [ "${1:-}" = check ] || [ -f .ai/commit-check.sh ]; then check=1; fi
 
 # Everything in the rules file except our own section.
 rest=
@@ -191,6 +201,8 @@ EOF
 The notes and these rules are private. Never commit them, and never mention them in commit
 messages, pull requests or code.
 EOF
+  elif [ -z "$check" ]; then
+    echo "When you commit, include the notes that belong to the change."
   else
     cat <<'EOF'
 When you commit, include the decision note, or add "Decision: none - <reason>" to the
@@ -199,7 +211,8 @@ EOF
   fi
   cat <<'EOF'
 
-Do all of this silently. Only mention the notes to ask me for a missing reason, or to
+When you finish a task, say in one line which notes you changed. Otherwise only mention
+the notes to ask me for a missing reason, or to
 report a fresh-eyes check.
 <!-- ai-notes:end -->
 EOF
@@ -208,36 +221,18 @@ EOF
 # What a new AI does when it takes over from a different one.
 cat > .ai/fresh-eyes.md <<'EOF'
 # Fresh eyes: check the last AI's work before you continue it
-A different AI worked here last. Don't trust its work or its notes until you checked them.
-
 1. Run: sh .ai/fresh-eyes.sh
    In PowerShell or a subfolder: git -c "alias.x=!sh .ai/fresh-eyes.sh" x
-   If it prints nothing or an error, it did not run. Some sandboxes can't start sh. Then
-   run it again outside the sandbox, with your tool's own way to request that. Only if that
-   is refused or not possible, do its work by hand: read git status, git log and git diff
-   from the commit in the "last AI" line, and every file that is not committed.
-2. Find out where the last AI stopped. It may have stopped without warning, so the files
-   can be ahead of STATE.md. Read what the script lists as newer than STATE.md, not
-   committed, not read, or unfinished in another place. Unfinished is not wrong: keep
-   half-done work, and finish it in step 8.
-3. Run the project's tests and build yourself. "Works" in STATE.md is only a claim.
-4. Read the diff of the changed code and tests. Look for:
-   - code that only handles the exact values used in the tests
-   - tests that were skipped, deleted or made weaker
-   - errors that are hidden, and claims in STATE.md that are not true
-   - checks that were weakened or skipped, also the ones in .ai/ and in CI
-   If the diff is large, start with the files the script lists.
-5. Read the new decisions marked "by: AI". Question at most 3, and only for a concrete
-   problem. Don't reopen decisions marked "by: user".
-6. Act on every problem in finished work. Noticing it is not enough:
-   - clear and small: fix the real cause, and restore the test
-   - large, unclear, or it changes a decision: ask me before you change it
-   Never keep a problem and only mention it.
-7. In .ai/STATE.md, correct wrong claims, write what is really done and unfinished, and
-   write "last AI: <your tool> (<your model family>), checked up to <current commit>".
-8. Tell me in at most 5 lines what you ran, if the script did not run, where the last AI
-   stopped, what was wrong, what you fixed and what you need from me. Then continue the task
-   from there.
+   If it prints nothing or an error, it did not run. Then run it again outside the sandbox.
+   Only if that is not possible, read git status, stash, log and diff by hand.
+2. Read what it lists and all changes since the commit in the "last AI" line, and run the
+   tests. Compare them with .ai/PROJECT.md: "Works" in STATE.md is only a claim.
+3. Fix what is clearly wrong, and don't only mention it. Ask me before a large change, or one
+   that changes a decision. Unfinished is not wrong: go on with it, don't start again.
+4. Correct STATE.md, and write "last AI: <your tool> (<your model family>), checked up to
+   <current commit>".
+5. Tell me in at most 5 lines what was wrong, what you fixed, and if the script did not run.
+   Then continue the task.
 EOF
 cat > .ai/fresh-eyes.sh <<'EOF'
 #!/bin/sh
@@ -438,8 +433,9 @@ if git check-ignore -q .ai/decisions/x.md; then # git doesn't know them, but the
 fi
 git log --format='%h %s' -i --grep='^Decision: *none' "$range" |
   section "Commits that claim to have no decision" 20
-# Only commits made after the setup can break its rules.
-setup=$(git log --diff-filter=A --format=%H -- .ai/commit-check.sh | tail -n 1)
+# Only commits made after the check was turned on can break its rules.
+setup=
+[ ! -f .ai/commit-check.sh ] || setup=$(git log --diff-filter=A --format=%H -- .ai/commit-check.sh | tail -n 1)
 [ -z "$setup" ] || git_ log --no-merges --name-status --format='%x01%h %s (%an)%n%B%x02' "$range" "^$setup" | awk '
   function finish() { if (code && !reason) print commit }
   index($0, "\001") == 1 {
@@ -525,6 +521,8 @@ if [ -n "$ignored" ] && [ -n "$(git ls-files .ai)" ]; then
 fi
 if [ -n "$ignored" ]; then
   echo "Commit check: OFF, because git ignores .ai/. The notes stay on this computer."
+elif [ -z "$check" ]; then
+  echo "Commit check: off. To turn it on, run this again with the word check."
 else
   cat > .ai/commit-check.sh <<'EOF'
 #!/bin/sh

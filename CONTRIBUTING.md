@@ -63,8 +63,8 @@ project. It needs the user.
 2. Do a few normal tasks. Include a choice between two options, something that fails,
    and a typo fix.
    - The choice and the failure each have a note with the real reason.
-   - The typo fix was committed with "Decision: none - ...".
-   - The AI didn't talk about the notes, and `STATE.md` is up to date.
+   - If the commit check is on, the typo fix was committed with "Decision: none - ...".
+   - After a task, the AI said in one line which notes it changed. `STATE.md` is up to date.
 3. Check the reading first: in Claude Code, run `/context all` and look for `CLAUDE.md`,
    `AGENTS.md` and `STATE.md`.
    Then open the same project in another tool, such as Codex. Ask: "What is this project, why
@@ -98,9 +98,8 @@ project. It needs the user.
 ## Release
 
 1. Run the tests.
-2. Raise `version` in `plugin.json` and `.claude-plugin/plugin.json`, and in the Status
-   section of the README. People who installed the plugin only get the update when the
-   version changes.
+2. Raise `version` in `plugin.json` and `.claude-plugin/plugin.json`. People who installed
+   the plugin only get the update when the version changes.
 3. Commit, push, and check the test results on GitHub.
 
 For the first release, ask the user, then run:

@@ -42,7 +42,7 @@ project() {
   mkdir "$T/relay"; cd "$T/relay" || exit 1; git init -q
   printf 'def total(items):\n    return sum(items)\n' > expenses.py
   printf 'from expenses import total\n\ndef test_total():\n    assert total([1, 2]) == 3\n' > test_expenses.py
-  sh "$S" >/dev/null; save "Expense tracker"
+  sh "$S" check >/dev/null; save "Expense tracker"
 }
 relay1() {
   echo "RELAY, part 1: does the scan show where the last AI stopped?"
@@ -253,7 +253,7 @@ LIST
   sum "Stopped"
 }
 
-mkdir "$ROOT/base"; cd "$ROOT/base" || exit 1; git init -q; sh "$S" >/dev/null; save "Set up"
+mkdir "$ROOT/base"; cd "$ROOT/base" || exit 1; git init -q; sh "$S" check >/dev/null; save "Set up"
 all="relay1 relay2 values weaker1 weaker2 hidden honest1 honest2 gate1 gate2 gate3 gate4 secrets"
 for x in ${*:-$all}; do
   case " $all " in *" $x "*) ;; *) echo "Unknown part: $x. Parts: $all"; exit 1 ;; esac

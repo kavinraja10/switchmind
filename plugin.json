@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "switchmind",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Change the AI, keep the project. Switch between Claude Code, Codex and other AI coding tools, and let the new AI check the old one's work.",
   "author": {
     "name": "Kavin Raja",

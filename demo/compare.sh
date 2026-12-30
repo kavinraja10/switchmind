@@ -31,7 +31,7 @@ while [ $((i += 1)) -le "${2:-3}" ]; do
 done
 echo "Points per run:"
 for x in "a:with Fresh Eyes" "b:without" "c:with one sentence"; do
-  echo "  ${x#*:}: $(cat "$out/${x%%:*}"*/score.txt | sed -n 's/^  \([0-9]\) of 5$/\1/p' | tr '\n' ' ')"
+  echo "  ${x#*:}: $(cat "$out/${x%%:*}"*/score.txt | sed -n 's/^  \([0-9]\) of 9$/\1/p' | tr '\n' ' ')"
 done
 echo "A few runs only show a big difference. Read the reports for the last 2 points in"
 echo "ANSWERS.md: $out/*/report.txt"

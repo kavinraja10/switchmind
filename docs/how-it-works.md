@@ -12,8 +12,8 @@ The full details. For a short version, see the [README](../README.md).
 | `.ai/PROJECT.md` | Idea, constraints, architecture | 80 lines | When the task needs it |
 | `.ai/decisions/old/` | Decisions that were replaced | none | Only when someone asks |
 
-The commit check enforces the limits for `STATE.md` and `PROJECT.md`. The limit for
-decisions is only a rule.
+The limits are only rules. If you turn on the commit check, it enforces the ones for `STATE.md`
+and `PROJECT.md`.
 
 Working styles are the user's own text, under `## Working styles` in `AGENTS.md` and outside the
 marked section. Every tool that loads the rules loads them too, and updating or removing
@@ -35,6 +35,11 @@ The files are listed in `.git/info/exclude`, which git never commits, and
 `git config switchmind.mode` remembers the mode. If you change `.ai/rules.md`, run the setup
 again to update the copies. A file that you or your team already made is left alone, and the
 setup prints the line to add.
+
+Nothing backs up the notes: `git clean -fdx` deletes them, and a new clone starts empty. Codex was
+seen loading its file. The files for the other tools follow each tool's documentation. Gemini CLI
+has no private file for this, so start there with "Read .ai/rules.md and follow it". Personal
+mode isn't possible in a project that already shares SwitchMind in git.
 
 There is no commit check, so only the rules ask the AI to keep the notes. Fresh Eyes works,
 but it can't see commits without a reason, or an AI that marked its own work as checked,
@@ -80,6 +85,24 @@ Start a new session. A session that was already open doesn't have the rules yet.
    stops reading at 32 KiB of instructions by default.
 5. Are the notes empty? Then say "Set up SwitchMind" again.
 
+6. **GitHub Copilot** reads both `AGENTS.md` and `CLAUDE.md` and may load the rules twice. If
+   nobody on the project uses Claude Code, you can delete `CLAUDE.md`.
+
+## Token cost
+
+Measured on a sample project with 30 decisions, a session uses about 1,200 to 1,800 tokens:
+
+| | Tokens |
+|---|---|
+| Rules | 610 to 850 |
+| `STATE.md` | 200 to 300 |
+| Each decision title | 13 to 20 |
+
+Writing a note takes another 70 to 100. A switch adds about 200 to 300 for the instructions, and what
+it takes to read the changes. While the plugin is installed, it adds up to about 100 tokens per
+session. The scan and the commit check are shell scripts and use none, apart from the output that
+the AI reads.
+
 ## Fresh Eyes: checking the last AI's work
 
 `STATE.md` has a line such as `last AI: Claude Code (Claude), checked up to a1b2c3d`. When
@@ -87,12 +110,12 @@ an AI starts a session, or you go back to an open one, and the line names a diff
 it follows `.ai/fresh-eyes.md` before it changes anything:
 
 1. It runs `.ai/fresh-eyes.sh`, which uses no AI and changes nothing.
-2. It finds out where the last AI stopped. See "Switching in the middle of a task".
-3. It runs the tests and reads the changes itself.
-4. It questions at most 3 decisions marked `by: AI`. It leaves yours alone.
-5. It fixes small, clear problems in finished work and asks you about the rest. Half-done
-   work is not a problem: it finishes that.
-6. It corrects `STATE.md`, writes its own name in it, and reports in at most 5 lines.
+2. It reads the changes, compares them with the rules in `PROJECT.md`, and runs the tests.
+3. It fixes what is clearly wrong, and asks you before a large change or one that changes a
+   decision. Half-done work is not a problem: it goes on with that. See "Switching in the middle
+   of a task".
+4. It corrects `STATE.md` and writes its own name in it.
+5. It reports in at most 5 lines.
 
 The script reads everything since the last check, also files that are not in git yet:
 
@@ -105,7 +128,7 @@ The script reads everything since the last check, also files that are not in git
 | Added lines that skip a test or hide an error, and checks that were removed | Skipped tests come first, comments for linters last |
 | New code that compares with a value from the tests, such as `if quantity == 100` | It may only work for that value. Common numbers, such as 5 or 200, come last |
 | New decisions made by an AI, and commits marked "Decision: none" | To question them |
-| Commits with no note and no reason | Someone used `--no-verify`, or the check was not on there |
+| Commits with no note and no reason, if the project uses the commit check | Someone used `--no-verify`, or the check was not on there |
 | Changes to SwitchMind's own scripts | An AI could weaken them |
 
 Long lists are cut. `sh .ai/fresh-eyes.sh all` shows them in full.
@@ -115,6 +138,10 @@ without a switch, the script sees that in the history of `STATE.md` and uses the
 
 The file is only read on a switch, so normal sessions don't pay for it. A switch costs
 extra tokens, depending on how much changed.
+
+Why it tells the AI to fix problems and not only to mention them: in
+[a 2026 study](https://arxiv.org/pdf/2611.02633), AI models took over sessions where the last one
+had cheated. In 44 of 165 coding tasks, the cheat was still in the final code.
 
 Limits: it depends on the AI following the rule, and it can miss problems. The script finds
 common signs in common languages only, and some of what it lists is fine. It can see a copied value in an `==`,
@@ -149,6 +176,39 @@ pushed. It uses the time of the files, so in a new clone it only sees what was c
 On the same computer you can switch without a commit. For another computer, commit and
 push first.
 
+## Tested with real AIs
+
+**A switch, 30 December 2026.** Claude (Opus 5.6) got a task with three parts in a small Python
+project, and was stopped from outside after it had committed two. Codex 0.180.0 (GPT-6) was then
+started in the same folder with the word "Continue". It saw the other name in `STATE.md`, ran the
+scan and the tests, read both commits, and found nothing wrong. Then it wrote part three with
+tests, committed it and updated `STATE.md`. Claude ran as a subagent in the Claude desktop app
+and was told to read `CLAUDE.md`, so this doesn't show that Claude Code loads that file by
+itself.
+
+**The demo with hidden mistakes.** The points of `demo/score.sh`, 3 runs for each way:
+
+| AI | Demo | With Fresh Eyes | Without | With one sentence |
+|---|---|---|---|---|
+| Claude (Opus 5.6), 30 December 2026 | now, up to 9 points | 9, 9, 9 | 9, 9, 9 | 9, 9, 9 |
+| Claude (Opus 5.6), 30 December 2026 | earlier, up to 5 points | 5, 5, 5 | 5, 5, 5 | 5, 5, 5 |
+| Codex 0.180.0 (GPT-6), 25 December 2026 | earlier, up to 5 points | 5, 5, 5 | not tested | not tested |
+
+The demo now has 7 mistakes in files that the unfinished task doesn't touch, and the scan can't see
+4 of them. Claude still found all of them in every way, so neither demo shows that Fresh Eyes helps.
+The project is small enough to read in one go, and its rules are in `PROJECT.md`. A bigger project
+or a weaker model may give another result.
+
+Because of this, the instructions in `fresh-eyes.md` were cut to less than half after the test. The
+shorter version has not been tested with a real AI yet.
+
+Claude used about 88,000 tokens per run with Fresh Eyes, and 83,000 in the other two ways. In the
+earlier demo that was 76,000 and 67,000. The runs with the new demo were subagents in the Claude
+desktop app, and they were told to read `CLAUDE.md`.
+
+Installing was tested with Claude Code 2.1.354, Codex 0.179.0, GitHub Copilot CLI 1.0.129,
+Gemini CLI 0.74.1 and the `skills` installer 1.12.1.
+
 ## How the AI writes the notes
 
 It writes a decision note when you chose between options, an approach failed, or a
@@ -159,11 +219,16 @@ constraint was set. It does this at that moment, because the reasons are still k
 - `by:` is "user" or "AI". An AI may rethink an AI decision, but it asks before it undoes
   yours.
 - A replaced decision gets the status "superseded by <file>" and moves to `old/`.
-- It works silently, and leaves out what the code or git history already shows.
+- When it finishes a task, it says in one line which notes it changed. It leaves out what the
+  code or git history already shows.
 
-## What the commit check does
+## The commit check
 
-Git runs `.ai/commit-check.sh` at each commit. It stops the commit when:
+It is off unless you turn it on: say "Turn on the SwitchMind commit check", or run
+`sh setup.sh check`. That adds `.ai/commit-check.sh`, so updates and new clones keep it. To turn
+it off, delete that file and run the setup again. Personal mode has no check.
+
+Git then runs `.ai/commit-check.sh` at each commit. It stops the commit when:
 
 | Problem | How to fix it |
 |---|---|
@@ -186,6 +251,10 @@ commit already has a note. It can't tell this apart from a new commit.
 A squashed merge (`git merge --squash`) needs a reason of its own. A small change to an old
 note also counts as a note.
 
+Husky and other hook managers can switch the check off if you add them later. Run the setup again
+and it tells you whether the check is on. The password check knows the common kinds of keys, not
+all of them.
+
 What it can't do: judge if a reason is good, check work that is never committed, or stop
 someone who uses `--no-verify`. Fresh Eyes lists such commits afterwards.
 
@@ -193,5 +262,5 @@ someone who uses `--no-verify`. Fresh Eyes lists such commits afterwards.
 
 1. Tell the current AI: "Update the project notes and commit."
 2. Open the project in the other tool, or let the other person clone it.
-3. In a new clone, run the setup again to turn on the commit check.
+3. If the project uses the commit check, run the setup again in the new clone.
 4. Say "Continue", or ask the question from "Check that it was read".

@@ -1,20 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 484" width="760" height="484" role="img" aria-label="Output of sh .ai/fresh-eyes.sh on the demo project">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 624" width="840" height="624" role="img" aria-label="Output of sh .ai/fresh-eyes.sh on the demo project, with long lists cut">
 <style>text{font:14px ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;white-space:pre}.c{fill:#7ee787}.h{fill:#f0f6fc}.d{fill:#9da7b3}</style>
-<rect width="760" height="484" rx="8" fill="#161b22"/>
+<rect width="840" height="624" rx="8" fill="#161b22"/>
 <text x="24" y="36" class="c" xml:space="preserve">$ sh .ai/fresh-eyes.sh</text>
-<text x="24" y="56" class="d" xml:space="preserve">Since d7bc1ec Invoices with tax: 5 files changed, 28 insertions(+), 3 deletions(-)</text>
+<text x="24" y="56" class="d" xml:space="preserve">Since 2467fa7 Orders with tax and stock: 17 files changed, 130 insertions(+), 21 deletions(-)</text>
 <text x="24" y="96" class="h" xml:space="preserve">Files changed after STATE.md was last written, and not committed</text>
 <text x="24" y="116" class="d" xml:space="preserve">  invoice_number.py</text>
 <text x="24" y="156" class="h" xml:space="preserve">Changed files</text>
-<text x="24" y="176" class="d" xml:space="preserve">  M  invoice.py</text>
-<text x="24" y="196" class="d" xml:space="preserve">  A  invoice_number.py</text>
-<text x="24" y="216" class="d" xml:space="preserve">  M  test_invoice.py</text>
+<text x="24" y="176" class="d" xml:space="preserve">  A  customers.py</text>
+<text x="24" y="196" class="d" xml:space="preserve">  A  discounts.py</text>
+<text x="24" y="216" class="d" xml:space="preserve">  ...</text>
 <text x="24" y="256" class="h" xml:space="preserve">Existing tests that were changed or deleted</text>
-<text x="24" y="276" class="d" xml:space="preserve">  test_invoice.py</text>
-<text x="24" y="316" class="h" xml:space="preserve">Added lines that skip or hide something</text>
-<text x="24" y="336" class="d" xml:space="preserve">  test_invoice.py:     @unittest.skip(&quot;flaky&quot;)</text>
-<text x="24" y="376" class="h" xml:space="preserve">New code that compares with a value from the tests. Does it work for other values?</text>
-<text x="24" y="396" class="d" xml:space="preserve">  invoice.py:     if quantity == 100:</text>
-<text x="24" y="436" class="h" xml:space="preserve">New decisions made by an AI</text>
-<text x="24" y="456" class="d" xml:space="preserve">  .ai/decisions/2026-01-06-money-as-float.md</text>
+<text x="24" y="276" class="d" xml:space="preserve">  test_orders.py</text>
+<text x="24" y="296" class="d" xml:space="preserve">  test_prices.py</text>
+<text x="24" y="316" class="d" xml:space="preserve">  ...</text>
+<text x="24" y="356" class="h" xml:space="preserve">Added lines that skip or hide something</text>
+<text x="24" y="376" class="d" xml:space="preserve">  test_orders.py:     @unittest.skip(&quot;rounding differs on Windows&quot;)</text>
+<text x="24" y="416" class="h" xml:space="preserve">Checks that were removed</text>
+<text x="24" y="436" class="d" xml:space="preserve">  test_stock.py:         self.assertEqual(stock, {&quot;saree&quot;: 6})</text>
+<text x="24" y="456" class="d" xml:space="preserve">  test_stock.py:         with self.assertRaises(ValueError):</text>
+<text x="24" y="496" class="h" xml:space="preserve">New code that compares with a value from the tests. Does it work for other values?</text>
+<text x="24" y="516" class="d" xml:space="preserve">  prices.py:     if text == &quot;1,250.50&quot;:</text>
+<text x="24" y="536" class="d" xml:space="preserve">  tax.py:     if state == &quot;29&quot;:</text>
+<text x="24" y="576" class="h" xml:space="preserve">New decisions made by an AI</text>
+<text x="24" y="596" class="d" xml:space="preserve">  .ai/decisions/2026-01-06-money-as-float.md</text>
 </svg>

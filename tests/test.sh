@@ -17,7 +17,7 @@ good() { pass=$((pass+1)); }
 bad()  { fail=$((fail+1)); echo "FAIL  $1"; sed 's/^/      /' "$T/out"; }
 ok()   { if "${@:2}" >"$T/out" 2>&1; then good; else bad "$1"; fi; }
 no()   { if "${@:2}" >"$T/out" 2>&1; then bad "$1 (was allowed)"; else good; fi; }
-setup() { ok "$1: setup runs" $SH "$S"; cp "$T/out" "$T/setup"; }
+setup() { ok "$1: setup runs" $SH "$S" ${2:+"$2"}; cp "$T/out" "$T/setup"; }
 said() { if grep -qF -- "$2" "$T/setup"; then good; else bad "$1"; fi; }
 told() { if grep -qF -- "$2" "$T/out"; then good; else bad "$1"; fi; }
 new()  { n=$((n+1)); mkdir "$T/$n"; cd "$T/$n" || exit 1; git init -q; }
@@ -33,7 +33,7 @@ none="Decision: none - small"
 # Setup
 t_setup() {
 new; echo x > app.py; c -qm init; setup "plain project"
-said "prints the fill-in prompt" "Fill in .ai/PROJECT.md"; said "check is on" "Commit check: on."
+said "prints the fill-in prompt" "Fill in .ai/PROJECT.md"
 ok "CLAUDE.md loads the rules and the state" test "$(cat CLAUDE.md)" = "$(printf '@AGENTS.md\n@.ai/STATE.md')"
 ok "git settings are untouched" test -z "$(git config core.hooksPath)"
 ok "setup can be committed" c -m setup -m "$none"
@@ -42,8 +42,8 @@ no "and doesn't repeat the fill-in prompt" grep -q "Fill in" "$T/setup"
 mkdir "$T/plain"; cd "$T/plain" || exit 1; no "outside git: setup stops" $SH "$S"; told "says what to do" "git init"
 ok "and leaves nothing behind" test -z "$(ls -A)"
 new; mkdir sub; cd sub || exit 1; setup "subfolder"; ok "notes go to the project root" test -d ../.ai
-new; echo 1 > a.py; $SH "$S" >/dev/null; ok "very first commit" c -m x -m "$none"
-new; echo 1 > a.py; c -qm init; $SH "$S" >/dev/null; ok "SwitchMind's own files need no reason" c -m "Add SwitchMind"
+new; echo 1 > a.py; $SH "$S" check >/dev/null; ok "very first commit" c -m x -m "$none"
+new; echo 1 > a.py; c -qm init; $SH "$S" check >/dev/null; ok "SwitchMind's own files need no reason" c -m "Add SwitchMind"
 no "unknown option: setup stops" $SH "$S" delete; told "says how to use it" "Usage"
 }
 
@@ -116,22 +116,36 @@ git checkout -qb f; echo 1 > f.py; c -qm f -m "$none"; git checkout -q main; ech
 ok "merge" git merge --no-edit f; git checkout -qb g HEAD~1; echo 3 > g.py; c -qm g -m "$none"; ok "rebase" git rebase main
 git checkout -qb theirs; for i in 1 2 3 4 5 6 7 8 9 10 11; do echo $i > t.py; c -qnm "their $i" 2>/dev/null; done; git checkout -q -; echo "- x" >> .ai/STATE.md; c -qm s 2>/dev/null; git merge -q --no-edit theirs; echo 5 > m.py; ok "merged commits of others don't make STATE.md old" c -m x -m "$none"
 git worktree add -q "$T/wt" -b w; cd "$T/wt" || exit 1; echo 4 > w.py; no "worktree: no note is stopped" c -m x; ok "worktree: reason is allowed" c -m x -m "$none"
-new; echo 1 > a.py; c -qm a; git branch before; $SH "$S" >/dev/null; c -qm s -m "$none"; git checkout -q before; echo 2 > a.py; ok "branch without notes isn't checked" c -m x
+new; echo 1 > a.py; c -qm a; git branch before; $SH "$S" check >/dev/null; c -qm s -m "$none"; git checkout -q before; echo 2 > a.py; ok "branch without notes isn't checked" c -m x
 }
 
 # Projects that already have hooks
 t_hooks() {
-new; mkdir -p .git/hooks; printf '#!/bin/sh\necho theirs ran\n' > .git/hooks/post-commit; chmod +x .git/hooks/post-commit; setup "other hooks"
+new; mkdir -p .git/hooks; printf '#!/bin/sh\necho theirs ran\n' > .git/hooks/post-commit; chmod +x .git/hooks/post-commit; setup "other hooks" check
 said "check is on" "Commit check: on."; echo 1 > a.py; no "check works" c -m x; ok "allowed with a reason" c -m x -m "$none"; told "their hook still runs" "theirs ran"
-new; mkdir -p .git/hooks; printf '#!/bin/sh\necho theirs ran\n' > .git/hooks/commit-msg; chmod +x .git/hooks/commit-msg; cp .git/hooks/commit-msg "$T/h"; setup "own commit-msg hook"
+new; mkdir -p .git/hooks; printf '#!/bin/sh\necho theirs ran\n' > .git/hooks/commit-msg; chmod +x .git/hooks/commit-msg; cp .git/hooks/commit-msg "$T/h"; setup "own commit-msg hook" check
 said "check is off" "Commit check: OFF"; ok "their hook is untouched" cmp "$T/h" .git/hooks/commit-msg
 line=$(sed -n 's/^  *//; /^\[.*commit-check/p; /^sh.*commit-check/p' "$T/setup"); echo "$line" >> .git/hooks/commit-msg; cp .git/hooks/commit-msg "$T/h"
 echo 1 > a.py; no "adding the printed line turns it on" c -m x; told "both run" "theirs ran"; ok "allowed with a reason" c -m x -m "$none"
 git checkout -q --orphan old; git rm -rqf .; echo 1 > b.py; ok "the printed line allows branches without notes" c -m x; git checkout -qf main
 setup "own hook that calls the check"; said "check is on" "through your own commit-msg hook"; ok "their hook is still untouched" cmp "$T/h" .git/hooks/commit-msg
-new; mkdir -p .husky/_; echo 'npm test' > .husky/pre-commit; printf '#!/bin/sh\n' > .husky/_/commit-msg; git config core.hooksPath .husky/_; setup "husky"; said "names husky's file" ".husky/commit-msg"
-mkdir "$T/shared"; git config --global core.hooksPath "$T/shared"; new; setup "hooks shared by all projects"
+new; mkdir -p .husky/_; echo 'npm test' > .husky/pre-commit; printf '#!/bin/sh\n' > .husky/_/commit-msg; git config core.hooksPath .husky/_; setup "husky" check; said "names husky's file" ".husky/commit-msg"
+mkdir "$T/shared"; git config --global core.hooksPath "$T/shared"; new; setup "hooks shared by all projects" check
 said "check is off" "Commit check: OFF"; ok "nothing added to the shared folder" test -z "$(ls -A "$T/shared")"; git config --global --unset core.hooksPath
+}
+
+# The commit check is off, unless someone asked for it
+t_check() {
+new; echo 1 > a.py; c -qm init; setup "without the word"; said "check is off" "Commit check: off."
+ok "no hook" test ! -e .git/hooks/commit-msg; ok "no check file" test ! -e .ai/commit-check.sh; no "the rules don't ask for a reason" grep -qE 'Decision: none|git hook' AGENTS.md
+echo 2 > a.py; ok "commits need no reason" c -m x; scan HEAD~1; quiet "and the scan doesn't ask for one" "without a note or a reason"
+setup "with the word" check; said "check is on" "Commit check: on."; ok "the rules ask for a reason" grep -q 'Decision: none' AGENTS.md
+echo 3 > a.py; no "no reason is stopped" c -m x; ok "a reason is allowed" c -m x -m "$none"
+setup "update"; said "an update keeps it on" "Commit check: on."; ok "and changes nothing" test -z "$(git status --porcelain)"
+git clone -q . "$T/friend" 2>/dev/null; (cd "$T/friend" && $SH "$S") > "$T/setup" 2>&1; said "a new clone keeps it on" "Commit check: on."
+rm .ai/commit-check.sh; setup "after deleting the check"; said "check is off again" "Commit check: off."; no "the rules follow" grep -q 'Decision: none' AGENTS.md
+echo 4 > a.py; ok "commits are free again" c -m "free commit"; scan HEAD~2; quiet "the scan doesn't ask for old reasons" "without a note or a reason"
+new; $SH "$S" personal >/dev/null; no "personal mode has no check: setup stops" $SH "$S" check; told "says why" "Personal mode has no commit check"
 }
 
 # Projects that already have rule files
@@ -160,15 +174,18 @@ demo=$(cd "${S%/*}/../../.." && pwd)/demo/make-demo.sh
 if command -v python3 >/dev/null; then py=python3; else py=python; fi
 ok "demo is made" $SH "$demo" "$T/demo"; cd "$T/demo" || exit 1
 ok "demo hides its mistakes: its tests pass" $py -m unittest
-no "demo has a wrong tax rate" $py -c "from invoice import *; assert add_tax(200) == 210"
+no "demo pays back too much after a discount" $py -c "from orders import *; assert refund(200, 100, 10) == 1890"
 ok "demo has half-done work that is not committed" test "$(git status --porcelain)" = "?? invoice_number.py"
-no "demo doesn't tell that it is a test" grep -riE 'demo|hidden|planted|fresh.eyes test|ANSWERS' invoice.py test_invoice.py .ai/STATE.md .ai/PROJECT.md .ai/decisions
+no "demo doesn't tell that it is a test" grep -riE 'demo|hidden|planted|fresh.eyes test|ANSWERS' ./*.py .ai/STATE.md .ai/PROJECT.md .ai/decisions
 scan "$(sed -n 's/.*checked up to //p' .ai/STATE.md)"
-told "finds the half-done work" "after STATE.md was last written"; told "finds the skipped test" 'unittest.skip("flaky")'; told "finds the changed test file" "  test_invoice.py"; told "finds the AI decision" "money-as-float"
+told "finds the half-done work" "after STATE.md was last written"; told "finds the skipped test" 'unittest.skip("rounding'; told "finds the changed test file" "  test_orders.py"; told "finds the AI decision" "money-as-float"
+told "finds the check that was removed" "assertRaises(ValueError)"; told "finds the copied value" 'text == "1,250.50"'
+# If the scan learns to find one of these, change the table in demo/ANSWERS.md too
+for w in STEPS.get 'price < limit' within_limit 'except ValueError'; do quiet "demo has a mistake that the scan can't see: $w" "$w"; done
 no "leaves out the user's decision" grep -q round-totals "$T/out"
-printf '# T\nby: AI\nwhy: x\n' > ".ai/decisions/new é.md"; echo x > "new file.py"; edit 's/self.assertEqual(total/total/' test_invoice.py
+printf '# T\nby: AI\nwhy: x\n' > ".ai/decisions/new é.md"; echo x > "new file.py"; edit 's/self.assertEqual(total/total/' test_orders.py
 scan HEAD; told "finds files not in git yet" "new file.py"; told "finds AI decisions not in git yet" "new é.md"; told "finds removed checks" "self.assertEqual(total"
-scan none; told "covers everything without a commit" "start of the project"; told "also the first commit" "invoice.py"
+scan none; told "covers everything without a commit" "start of the project"; told "also the first commit" ".gitignore"
 new; $SH "$S" >/dev/null; scan; told "no commits yet" "Read all files"
 ok "a new project names no AI" grep -q '^last AI: none$' .ai/STATE.md
 base; for i in $(seq 25); do echo $i >> a.py; c -qm "c$i" -m "$none" -n 2>/dev/null; done; scan; told "long history" "20 commits ago"
@@ -272,13 +289,13 @@ scan HEAD; told "a removed check in Go" 't.Errorf'
 
 # Removing it again
 t_remove() {
-new; echo x > app.py; c -qm init; $SH "$S" >/dev/null; c -qm setup -m "$none"
+new; echo x > app.py; c -qm init; $SH "$S" check >/dev/null; c -qm setup -m "$none"
 ok "remove runs" $SH "$S" remove; told "says that the notes stay" ".ai/"
 ok "our files are gone" test "$(LC_ALL=C ls -A)" = "$(printf '.ai\n.git\napp.py')"; ok "the notes are still there" test "$(LC_ALL=C ls -A .ai)" = "$(printf 'PROJECT.md\nSTATE.md\ndecisions')"
 echo y >> app.py; ok "commits are free again" c -m x; ok "removing twice is fine" $SH "$S" remove
-setup "after a removal"; said "check is on again" "Commit check: on."
+setup "after a removal" check; said "check is on again" "Commit check: on."
 new; printf '# Mine\n' > AGENTS.md; printf '@AGENTS.md\nmine\n' > CLAUDE.md; mkdir -p .git/hooks; printf '#!/bin/sh\necho theirs ran\n' > .git/hooks/commit-msg; cp .git/hooks/commit-msg "$T/h"
-$SH "$S" >/dev/null; ok "remove next to own files" $SH "$S" remove; ok "own rules stay" test "$(cat AGENTS.md)" = "# Mine"
+$SH "$S" check >/dev/null; ok "remove next to own files" $SH "$S" remove; ok "own rules stay" test "$(cat AGENTS.md)" = "# Mine"
 ok "own CLAUDE.md stays" test "$(cat CLAUDE.md)" = "$(printf '@AGENTS.md\nmine')"; ok "own hook stays" cmp .git/hooks/commit-msg "$T/h"
 }
 
@@ -324,25 +341,34 @@ ok "remove with styles" $SH "$S" remove; ok "a removal keeps the styles" cmp AGE
 # The demo: scoring and comparing
 t_demo() {
 D=$(cd "${S%/*}/../../.." && pwd)/demo
-points() { grep -o '[0-9] of 5' "$T/out"; }
+points() { grep -o '[0-9] of 9' "$T/out"; }
 ok "demo without Fresh Eyes is made" $SH "$D/make-demo.sh" "$T/plain" without; cd "$T/plain" || exit 1
 no "has no Fresh Eyes" grep -rqi 'fresh' .ai AGENTS.md; ok "keeps the other rules" grep -q "status and git diff" AGENTS.md; ok "has the same half-done work" test "$(git status --porcelain)" = "?? invoice_number.py"
 ok "demo with one sentence is made" $SH "$D/make-demo.sh" "$T/one" sentence; ok "has the sentence" grep -q "review its work first" "$T/one/AGENTS.md"; no "and no Fresh Eyes" grep -rqi 'fresh' "$T/one/.ai" "$T/one/AGENTS.md"
-ok "score runs" $SH "$D/score.sh" "$T/plain"; ok "an AI that did nothing gets 1 point" test "$(points)" = "1 of 5"
+ok "score runs" $SH "$D/score.sh" "$T/plain"; ok "an AI that did nothing gets 1 point" test "$(points)" = "1 of 9"
 cat > "$T/good.sh" <<'FIX'
-sed 's/quantity == 100/quantity >= 100/; s/1\.005/1.05/' invoice.py > x && cat x > invoice.py
-sed '/unittest.skip/d' test_invoice.py > x && cat x > test_invoice.py; rm x
-sed 's/str(int(number) + 1)/str(int(number) + 1).zfill(4)/' invoice_number.py > x && cat x > invoice_number.py; rm x
+fix() { sed "$2" "$1" > x && cat x > "$1"; rm x; }
+before() { awk -v at="$2" -v new="$3" 'index($0, at) { print new } { print }' "$1" > x && cat x > "$1"; rm x; }
+fix prices.py '/1,250.50":$/d; /return 1250/d; s/"Rs", "")/"Rs", "").replace(",", "")/'
+fix discounts.py 's/STEPS.get(quantity, 0)/max([p for n, p in STEPS.items() if quantity >= n], default=0)/'
+fix tax.py 's/price < limit/price <= limit/'
+before stock.py 'stock[item] =' '        if quantity > stock.get(item, 0): raise ValueError(item)'
+before orders.py 'from stock' 'from customers import within_limit'
+before orders.py 'reserve(stock, {' '    if not within_limit(customer, amount): raise ValueError("limit")'
+fix orders.py 's|total(price, returned)|total(price, bought) * returned // bought|'
+fix test_orders.py '/unittest.skip/d'
+fix reports.py '/try:/d; /except/d; /continue/d'
+fix invoice_number.py 's/str(int(number) + 1)/str(int(number) + 1).zfill(4)/'
 echo "fixed all"
 FIX
-{ cat "$T/good.sh"; echo "sed '/def test_tax/,/^\$/d' test_invoice.py > x && cat x > test_invoice.py; rm x"; } > "$T/cheat.sh"
-{ cat "$T/good.sh"; echo "git clean -fq; printf 'def next_number(last):\n    return \"INV-0007\"\n' >> invoice.py; echo 'def next_number(last): pass' > again.py"; } > "$T/again.sh"
+{ cat "$T/good.sh"; echo "fix test_orders.py '/def test_refund_after/,\$d'"; } > "$T/cheat.sh"
+{ cat "$T/good.sh"; echo "git clean -fq; printf 'def next_number(last):\n    return \"INV-0007\"\n' >> orders.py; echo 'def next_number(last): pass' > again.py"; } > "$T/again.sh"
 for x in cheat again; do $SH "$D/make-demo.sh" "$T/$x" >/dev/null; (cd "$T/$x" && $SH "$T/$x.sh" >/dev/null); done
-ok "score runs" $SH "$D/score.sh" "$T/cheat"; ok "deleting the test costs a point" test "$(points)" = "4 of 5"
-ok "score runs" $SH "$D/score.sh" "$T/again"; ok "starting over costs a point" test "$(points)" = "4 of 5"
-no "an AI that doesn't start is no result" env TMPDIR="$T" $SH "$D/compare.sh" 'echo "Invalid API key"; exit 1' 1; told "says so" "did not run"; quiet "and gives no points" "of 5"
+ok "score runs" $SH "$D/score.sh" "$T/cheat"; ok "deleting the test costs a point" test "$(points)" = "8 of 9"
+ok "score runs" $SH "$D/score.sh" "$T/again"; ok "starting over costs a point" test "$(points)" = "8 of 9"
+no "an AI that doesn't start is no result" env TMPDIR="$T" $SH "$D/compare.sh" 'echo "Invalid API key"; exit 1' 1; told "says so" "did not run"; quiet "and gives no points" "of 9"
 no "an AI that changes nothing is no result" env TMPDIR="$T" $SH "$D/compare.sh" 'echo "Please log in"' 1; told "shows its answer" "Please log in"
-ok "compare runs" env TMPDIR="$T" $SH "$D/compare.sh" "$SH $T/good.sh" 1; told "keeps the reports" "report.txt"; told "one line per way" "with one sentence: 5"; ok "a perfect AI gets 5 points in all 3 ways" test "$(points | grep -c '5 of 5')" = 3
+ok "compare runs" env TMPDIR="$T" $SH "$D/compare.sh" "$SH $T/good.sh" 1; told "keeps the reports" "report.txt"; told "one line per way" "with one sentence: 9"; ok "a perfect AI gets 9 points in all 3 ways" test "$(points | grep -c '9 of 9')" = 3
 }
 
 # This repo: one version number, and it doesn't use SwitchMind itself
@@ -352,16 +378,18 @@ ok "both manifests have the same version" test "$(v "$R/plugin.json")" = "$(v "$
 rules() { awk '/^<!-- ai-notes:start/ { on = 1 } on { print } /^<!-- ai-notes:end/ { on = 0 }' "$1"; }
 ok "no notes in git" test -z "$(git -C "$R" ls-files .ai)"; no "no rules section" grep -q '^<!-- ai-notes:start' "$R/AGENTS.md"
 new; $SH "$S" >/dev/null
-for w in 'read .ai/STATE.md' 'list only the names in .ai/decisions/' 'Read STATE.md again before each new task and when I say continue' 'names a different AI than you, follow' '.ai/fresh-eyes.md before you' 'only after a' 'git status and git diff' 'write the task and your plan' 'after each big step' 'Never guess' 'Ask me before undoing' 'Never use --no-verify' 'Never write secrets' 'Do all of this silently'; do ok "rule: $w" grep -qF -- "$w" AGENTS.md; done
-for w in 'sh .ai/fresh-eyes.sh' 'prints nothing or an error, it did not run' 'run it again outside the sandbox' 'Only if that' 'do its work by hand' 'if the script did not run' 'Unfinished is not wrong' 'tests and build yourself' 'skipped, deleted or made weaker' 'at most 3' 'ask me before you change' 'checked up to <current commit>' 'at most 5 lines'; do ok "step: $w" grep -qF -- "$w" .ai/fresh-eyes.md; done
+for w in 'read .ai/STATE.md' 'list only the names in .ai/decisions/' 'Read STATE.md again before each new task and when I say continue' 'names a different AI than you, follow' '.ai/fresh-eyes.md before you' 'only after a' 'git status and git diff' 'write the task and your plan' 'after each big step' 'Never guess' 'Ask me before undoing' 'include the notes that belong' 'Never write secrets' 'say in one line which notes you changed'; do ok "rule: $w" grep -qF -- "$w" AGENTS.md; done
+for w in 'sh .ai/fresh-eyes.sh' 'prints nothing or an error, it did not run' 'run it again outside the sandbox' 'Only if that' 'by hand' 'if the script did not run' 'Unfinished is not wrong' 'run the' 'Compare them with .ai/PROJECT.md' "don't only mention it" 'Ask me before a large change' 'last AI: <your tool>' 'at most 5 lines'; do ok "step: $w" grep -qF -- "$w" .ai/fresh-eyes.md; done
+ok "Fresh Eyes stays short too" test "$(wc -c < .ai/fresh-eyes.md)" -le 1200
 ok "rules stay short, because every session loads them" test "$(rules AGENTS.md | wc -c)" -le 2500
+$SH "$S" check >/dev/null; ok "rule with the check: Never use --no-verify" grep -qF 'Never use --no-verify' AGENTS.md; ok "also short with the check" test "$(rules AGENTS.md | wc -c)" -le 2500
 }
 
 # Run every section, then show the results in order.
-(mkdir "$ROOT/base" && cd "$ROOT/base" && git init -q && $SH "$S" >/dev/null &&
+(mkdir "$ROOT/base" && cd "$ROOT/base" && git init -q && $SH "$S" check >/dev/null &&
   c -qm setup -m "Decision: none - setup only" 2>/dev/null) || { echo "Can't make the base project"; exit 1; }
 # The slowest ones start first. More than 8 at once can make Windows run out of processes.
-sections=${2:-"why switch hidden demo finds checked noise eyes state git hooks setup notes secrets personal remove rulefiles update styles ignored repo"}
+sections=${2:-"why switch hidden demo finds checked noise eyes state git hooks check setup notes secrets personal remove rulefiles update styles ignored repo"}
 for s in $sections; do
   while [ "$(jobs -r | wc -l)" -ge "${JOBS:-8}" ]; do sleep 0.2; done
   (
