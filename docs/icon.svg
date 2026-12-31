@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="279 42 327 327" width="1024" height="1024" role="img" aria-label="A head with its top open. A brain drops in, and the notes stay inside the head.">
+<defs><clipPath id="hole"><path d="M270 0H620V196H523A93.500 17 0 0 1 336 196H270Z"/></clipPath>
+<clipPath id="right"><rect x="0" y="-60" width="90" height="120"/></clipPath></defs>
+<style>.l{fill:none;stroke:#2d2a26;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}</style>
+<rect x="279" y="42" width="327" height="327" fill="#fbf5e9"/>
+<path class="l" style="fill:#fff" d="M336 196C327 240 344 274 366 296C375 318 371 344 354 372L340 400L500 400L486 372C472 354 471 342 482 336C506 341 525 337 526 318C527 309 521 306 525 300C532 297 531 290 525 287C524 281 528 278 537 277C549 275 547 266 540 256C529 240 523 226 525 212C526 206 525 201 523 196Z"/>
+<ellipse class="l" cx="429.500" cy="196" rx="93.500" ry="17" style="fill:#4a453e"/>
+<g clip-path="url(#hole)"><g transform="translate(430 143) rotate(-5) scale(1.42)">
+<path d="M-58 12C-74-2-63-25-46-24C-45-43-20-49-10-38C3-51 29-47 32-34C51-37 63-19 56-6C69 7 58 27 42 24C36 37 14 39 6 28C-6 39-28 37-32 26C-47 31-61 24-58 12Z" fill="#f0a07c"/><path d="M-58 12C-74-2-63-25-46-24C-45-43-20-49-10-38C3-51 29-47 32-34C51-37 63-19 56-6C69 7 58 27 42 24C36 37 14 39 6 28C-6 39-28 37-32 26C-47 31-61 24-58 12Z" fill="#7fbfb2" clip-path="url(#right)"/>
+<path class="l" style="stroke-width:5.600" d="M-58 12C-74-2-63-25-46-24C-45-43-20-49-10-38C3-51 29-47 32-34C51-37 63-19 56-6C69 7 58 27 42 24C36 37 14 39 6 28C-6 39-28 37-32 26C-47 31-61 24-58 12Z"/><path class="l" style="stroke-width:4.200" d="M-46-24C-38-26-32-22-30-15M32-34C22-31 18-24 22-16M56-6C47-10 38-7 35 0M-58 12C-49 5-39 6-34 12M-22 0C-14-6-6-4-2 2"/>
+</g></g>
+<path class="l" d="M336 196A93.500 17 0 0 0 523 196"/>
+<circle cx="503" cy="248" r="7.500" fill="#2d2a26"/>
+<g transform="rotate(-5 420 272)"><rect class="l" x="378" y="236" width="82" height="74" rx="4" style="fill:#f6d67a;stroke-width:7"/>
+<path class="l" style="stroke-width:6" d="M393 256H445M393 273H445M393 290H425"/></g>
+</svg>
